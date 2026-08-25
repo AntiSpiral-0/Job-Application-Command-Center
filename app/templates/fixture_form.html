@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{{ ats|title }} Fictional Application Fixture</title><style>body{font:16px system-ui;max-width:720px;margin:40px auto;padding:20px}form{display:grid;gap:18px}.field{display:grid;gap:6px}fieldset{display:flex;gap:20px}input,select,textarea{padding:9px}.conditional{display:none}.conditional.visible{display:grid}button{padding:12px;background:#ddd}</style></head><body>
+<h1>Fictional {{ ats|title }} Application</h1><p>This local fixture never submits data.</p>
+<form id="{{ 'application_form' if ats == 'greenhouse' else 'application-form' }}" {% if ats == 'ashby' %}data-testid="application-form"{% endif %} onsubmit="event.preventDefault()">
+<div class="field"><label for="first_name">First name *</label><input id="first_name" name="first_name" required></div>
+<div class="field"><label for="last_name">Last name *</label><input id="last_name" name="last_name" required></div>
+<div class="field"><label for="email">Email *</label><input id="email" name="email" type="email" required></div>
+<div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel"></div>
+<div class="field"><label for="country">Country *</label><select id="country" name="country" required><option value="">Choose</option><option>Sweden</option><option>Tunisia</option><option>United States</option></select></div>
+<div class="field"><label for="linkedin">LinkedIn URL</label><input id="linkedin" name="linkedin" type="url"></div>
+<div class="field"><label for="school">University</label><input id="school" name="school"></div>
+<div class="field"><label for="resume">Resume / CV *</label><input id="resume" name="resume" type="file" accept=".pdf,.docx" required></div>
+<fieldset class="field"><legend>Available to start in September? *</legend><label for="available_yes"><input id="available_yes" name="availability" type="radio" value="Yes" required>Yes</label><label for="available_no"><input id="available_no" name="availability" type="radio" value="No">No</label></fieldset>
+<div class="field"><label for="updates"><input id="updates" name="updates" type="checkbox">Send application updates</label></div>
+<div class="field"><label for="sponsorship">Will you now or in the future require visa sponsorship? *</label><select id="sponsorship" name="sponsorship" required onchange="document.getElementById('visa_detail').classList.toggle('visible',this.value==='Yes')"><option value="">Choose</option><option>Yes</option><option>No</option></select></div>
+<div class="field conditional" id="visa_detail"><label for="visa_type">Visa type *</label><input id="visa_type" name="visa_type" required></div>
+<div class="field"><label for="gender">Gender (optional)</label><select id="gender" name="gender"><option value="">Prefer not to answer now</option><option>Woman</option><option>Man</option><option>Non-binary</option></select></div>
+<div class="field"><label for="cover_letter">Why are you interested?</label><textarea id="cover_letter" name="cover_letter"></textarea></div>
+<button type="button">Submit disabled in fixture</button>
+</form></body></html>

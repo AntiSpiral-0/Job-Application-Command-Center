@@ -1,0 +1,9 @@
+{
+  "preferred_countries": ["Sweden"],
+  "excluded_countries": [],
+  "remote_preference": "remote_or_hybrid",
+  "blocked_companies": [],
+  "blocked_keywords": ["unpaid"],
+  "manual_approval_questions": ["salary", "relocation", "work authorization", "citizenship"]
+}
+

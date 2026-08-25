@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} · Command Center{% endblock %}
+{% block content %}
+<a class="back" href="/">← Back to pipeline</a>
+<section class="job-hero"><div><p class="eyebrow">{{ job.status.replace('_',' ') }}</p><h1>{{ job.title }}</h1><p>{{ job.company }} · {{ job.location or 'Location unspecified' }} · {{ job.workplace }}</p></div><div class="score big"><b>{{ job.score }}</b><small>{{ job.score_band }}</small></div></section>
+{% if job.is_demo %}<div class="alert danger"><b>DEMO — not an actionable vacancy.</b>Preparation, filling, handoff, and submission are disabled.</div>{% else %}<div class="alert"><b>Application compatibility: {{ job.compatibility_status.replace('_',' ')|title }}</b>{% if job.compatibility_checked_at %} Last checked {{ job.compatibility_checked_at }}.{% endif %}</div>{% endif %}
+{% if job.hard_reject_reason %}<div class="alert danger"><b>Hard exclusion</b>{{ job.hard_reject_reason }}</div>{% endif %}
+<div class="detail-grid"><section>
+  <article class="panel pad"><p class="eyebrow">WHY THIS SCORE</p><h2>Transparent match analysis</h2>{% for reason in job.score_explanation|fromjson %}<div class="reason"><b class="{{ 'plus' if reason.points>0 else 'minus' if reason.points<0 else '' }}">{{ '%+d'|format(reason.points) }}</b><span>{{ reason.reason }}</span></div>{% endfor %}<form method="post" action="/jobs/{{ job.id }}/rescore"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button>Re-run scoring</button></form></article>
+  <article class="panel pad"><p class="eyebrow">ROLE DESCRIPTION</p><h2>Original posting</h2><p class="description">{{ job.description }}</p>{% if not job.is_demo %}<a class="primary inline" href="{{ job.application_url }}" target="_blank" rel="noopener noreferrer">Open official application ↗</a>{% endif %}</article>
+</section><aside><article class="panel pad sticky"><p class="eyebrow">APPLICATION</p><h2>Review & act</h2>
+  <dl><dt>Mode</dt><dd>Link only / assisted</dd><dt>Automation</dt><dd class="safe">Blocked by kill switch</dd></dl>
+  {% if job.is_demo %}<p class="microcopy">This sample record is for interface evaluation only.</p>
+  {% elif not application %}<form method="post" action="/jobs/{{ job.id }}/prepare"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="primary wide">Prepare application</button></form>
+  {% else %}
+    <div class="selected-document"><p class="eyebrow">SELECTED RÉSUMÉ</p>{% if application.selected_resume_document_id %}<b>{{ application.resume_filename }}</b><small>Type {{ application.resume_type }} · ID #{{ application.selected_resume_document_id }} · {{ 'Verified' if application.resume_verified else 'Unverified' }}<br>SHA-256 {{ application.resume_hash[:12] }}…</small>{% else %}<b>No résumé selected</b><small>Assisted upload will fail closed.</small>{% endif %}</div>
+    <form class="form compact-form" method="post" action="/jobs/{{ job.id }}/resume"><input type="hidden" name="csrf_token" value="{{ csrf }}"><label>Deliberately select résumé<select name="document_id" required><option value="">Choose a verified résumé</option>{% for resume in resumes %}<option value="{{ resume.id }}" {% if resume.id==application.selected_resume_document_id %}selected{% endif %}>#{{ resume.id }} · {{ resume.original_name }}{% if resume.is_default_resume %} · default{% endif %}{% if not resume.verified %} · unverified{% endif %}</option>{% endfor %}</select></label><button>Change selected résumé</button></form>
+    <h3>Motivation</h3><p>{{ application.motivation }}</p>{% if application.missing_information|fromjson %}<div class="alert">Needs confirmation: {{ (application.missing_information|fromjson)|join(', ') }}</div>{% endif %}
+    <form method="post" action="/jobs/{{ job.id }}/fill"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="primary wide">Fill application</button></form><p class="microcopy">Uploads only the exact selected, verified RESUME document and never submits.</p>
+    <form method="post" action="/jobs/{{ job.id }}/link-only"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="wide">Create link-only handoff</button></form>
+  {% endif %}
+  {% for run in assisted_runs %}<a class="run-link" href="/assisted/{{ run.id }}">Assisted run #{{ run.id }} · {{ run.status.replace('_',' ')|title }}</a>{% endfor %}
+  <div class="actions"><form method="post" action="/jobs/{{ job.id }}/state"><input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="state" value="REJECTED"><button>Reject</button></form><form method="post" action="/jobs/{{ job.id }}/block"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button>Block company</button></form></div>
+</article></aside></div>
+{% endblock %}
